@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>a.erde — Contact</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:       oklch(19% 0.010 80);
+      --bg-alt:   oklch(24% 0.011 78);
+      --fg:       oklch(94% 0.007 85);
+      --fg-mid:   oklch(62% 0.008 80);
+      --fg-light: oklch(42% 0.009 80);
+      --line:     oklch(23% 0.008 80);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans:  'DM Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* grain */
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      opacity: 0.07;
+    }
+
+    /* ── NAV ─────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 56px; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 48px;
+    }
+    .nav-group { display: flex; gap: 36px; list-style: none; align-items: center; }
+    .nav-group a {
+      font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+      font-weight: 400; color: var(--fg-light); text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-group a:hover { color: var(--fg); }
+    .brand {
+      font-family: var(--serif); font-size: 20px; font-weight: 400;
+      letter-spacing: .1em; color: var(--fg); text-decoration: none;
+      position: absolute; left: 50%; transform: translateX(-50%);
+    }
+
+    /* ── PAGE LAYOUT ─────────────────────────────── */
+    .page {
+      padding-top: 56px;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── LEFT PANEL ──────────────────────────────── */
+    .left {
+      padding: 100px 72px 80px 72px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .page-label {
+      font-size: 9.5px; letter-spacing: .26em; text-transform: uppercase;
+      color: var(--fg-light); margin-bottom: 40px;
+    }
+    .page-title {
+      font-family: var(--serif);
+      font-size: clamp(42px, 5vw, 72px);
+      font-weight: 300; line-height: 1.05;
+      margin-bottom: 64px;
+    }
+    .page-title em { font-style: italic; }
+
+    .enquiry-block { margin-bottom: 48px; }
+    .enquiry-block:last-of-type { margin-bottom: 0; }
+    .enquiry-label {
+      font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--fg-light); margin-bottom: 14px;
+    }
+    .enquiry-text {
+      font-size: 13.5px; font-weight: 300; line-height: 1.9;
+      color: var(--fg-mid); max-width: 380px;
+      text-wrap: pretty;
+    }
+
+    .divider {
+      width: 32px; height: 1px;
+      background: var(--line);
+      margin: 52px 0;
+    }
+
+    .email-link {
+      font-family: var(--serif);
+      font-size: 18px; font-weight: 300;
+      color: var(--fg-mid);
+      text-decoration: none;
+      letter-spacing: .02em;
+      transition: color .2s;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .email-link:hover { color: var(--fg); }
+    .email-note {
+      font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--fg-light);
+    }
+
+    /* ── RIGHT PANEL (FORM) ──────────────────────── */
+    .right {
+      padding: 100px 72px 80px 72px;
+      display: flex;
+      flex-direction: column;
+    }
+    .form-label-top {
+      font-size: 9.5px; letter-spacing: .26em; text-transform: uppercase;
+      color: var(--fg-light); margin-bottom: 52px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      flex: 1;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+    }
+    .field:last-of-type { border-bottom: 1px solid var(--line); }
+    .field label {
+      font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--fg-light);
+    }
+    .field input,
+    .field textarea,
+    .field select {
+      background: none; border: none; outline: none;
+      font-family: var(--sans); font-size: 14px; font-weight: 300;
+      color: var(--fg); caret-color: var(--fg-mid);
+      width: 100%; resize: none;
+      -webkit-appearance: none;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: var(--fg-light); }
+    .field textarea { min-height: 100px; line-height: 1.8; }
+    .field select option { background: var(--bg); color: var(--fg); }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 40px;
+    }
+    .submit-note {
+      font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--fg-light); max-width: 260px; line-height: 1.7;
+    }
+    .submit-btn {
+      font-family: var(--sans);
+      font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase;
+      font-weight: 400;
+      color: var(--fg-light);
+      background: none; border: 1px solid var(--line);
+      padding: 14px 32px; cursor: pointer;
+      transition: color .2s, border-color .2s;
+      white-space: nowrap;
+    }
+    .submit-btn:hover { color: var(--fg); border-color: var(--fg-mid); }
+
+    /* success state */
+    .success-msg {
+      display: none;
+      padding-top: 40px;
+    }
+    .success-msg.show { display: block; }
+    .success-msg p {
+      font-family: var(--serif); font-style: italic;
+      font-size: 17px; color: var(--fg-mid); line-height: 1.7;
+    }
+
+    /* ── FOOTER ──────────────────────────────────── */
+    footer {
+      grid-column: 1 / -1;
+      padding: 16px 72px;
+      border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex; gap: 28px;
+    }
+    .footer-links a {
+      font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--fg-light); text-decoration: none; transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--fg); }
+    .footer-copy {
+      font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--fg-light);
+    }
+
+    /* ── FADE IN ─────────────────────────────────── */
+    .fi { opacity: 0; transform: translateY(16px); transition: opacity .9s ease, transform .9s ease; }
+    .fi.vis { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 860px) {
+      nav { padding: 0 24px; }
+      .nav-group:last-child { display: none; }
+      .page { grid-template-columns: 1fr; }
+      .left { padding: 80px 32px 60px; border-right: none; border-bottom: 1px solid var(--line); }
+      .right { padding: 60px 32px 80px; }
+      footer { padding: 16px 32px; flex-direction: column; gap: 12px; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <ul class="nav-group">
+    <li><a href="index.html#collection">Collection</a></li>
+    <li><a href="shop.html">Shop</a></li>
+  </ul>
+  <a class="brand" href="index.html">a.erde</a>
+  <ul class="nav-group">
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" style="color: var(--fg)">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- LEFT -->
+  <div class="left">
+    <p class="page-label fi">Get in touch</p>
+    <h1 class="page-title fi" style="transition-delay:.08s">
+      Always<br><em>here.</em>
+    </h1>
+
+    <div class="enquiry-block fi" style="transition-delay:.18s">
+      <p class="enquiry-label">Order enquiries</p>
+      <p class="enquiry-text">
+        Orders are available via Shopee, Tokopedia, and WhatsApp.
+        If you have any questions about our products, feel free to reach out.
+      </p>
+    </div>
+
+    <div class="enquiry-block fi" style="transition-delay:.26s">
+      <p class="enquiry-label">Wholesale &amp; collaboration</p>
+      <p class="enquiry-text">
+        We welcome thoughtful partnerships with those who share our values.
+        Concept stores, lifestyle spaces, and spas — let's find a way to work together.
+      </p>
+    </div>
+
+    <div class="divider fi" style="transition-delay:.34s"></div>
+
+    <div class="fi" style="transition-delay:.4s">
+      <a class="email-link" href="mailto:hello@aerde.com">hello@aerde.com</a>
+      <p class="email-note">We reply within 2 business days</p>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <p class="form-label-top fi" style="transition-delay:.12s">Message</p>
+    <form id="contact-form" novalidate>
+      <div class="field fi" style="transition-delay:.2s">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" placeholder="Your name" autocomplete="off">
+      </div>
+      <div class="field fi" style="transition-delay:.26s">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="your@email.com" autocomplete="off">
+      </div>
+      <div class="field fi" style="transition-delay:.32s">
+        <label for="subject">Enquiry type</label>
+        <select id="subject" name="subject">
+          <option value="" disabled selected>Select one</option>
+          <option value="purchase">Order enquiry</option>
+          <option value="collab">Wholesale &amp; collaboration</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field fi" style="transition-delay:.38s">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" placeholder="Leave a message…"></textarea>
+      </div>
+
+      <div class="submit-row fi" style="transition-delay:.46s">
+        <p class="submit-note">Every message is read with care.</p>
+        <button type="submit" class="submit-btn">Send →</button>
+      </div>
+    </form>
+
+    <div class="success-msg" id="success-msg">
+      <p>Thank you. We'll be in touch soon.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <ul class="footer-links">
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="https://www.instagram.com/aerde.blends/" target="_blank">Instagram</a></li>
+    </ul>
+    <span class="footer-copy">© 2026 a.erde</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fi').forEach(el => io.observe(el));
+
+  // immediate trigger for above-fold elements
+  document.querySelectorAll('.fi').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) { el.classList.add('vis'); }
+  });
+
+  // form submit
+  document.getElementById('contact-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+    if (!name || !email || !message) return;
+    this.style.display = 'none';
+    document.getElementById('success-msg').classList.add('show');
+  });
+})();
+</script>
+
+</body>
+</html>

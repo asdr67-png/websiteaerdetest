@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>a.erde — Rituality</title>
+  <template id="__bundler_thumbnail" data-bg-color="#252424">
+    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="300" fill="#252424"/>
+      <text x="200" y="162" font-family="Georgia, serif" font-size="52" font-weight="300" fill="oklch(94% 0.007 85)" text-anchor="middle" letter-spacing="6">a.erde</text>
+    </svg>
+  </template>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:       oklch(19% 0.010 80);
+      --bg-alt:   oklch(24% 0.011 78);
+      --fg:       oklch(94% 0.007 85);
+      --fg-mid:   oklch(62% 0.008 80);
+      --fg-light: oklch(42% 0.009 80);
+      --accent:   oklch(76% 0.058 90);
+      --line:     oklch(23% 0.008 80);
+
+      --s1: oklch(82% 0.052 128);
+      --s2: oklch(74% 0.062 24);
+      --s3: oklch(89% 0.040 90);
+
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans:  'DM Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* full-page grain */
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      opacity: 0.07;
+    }
+
+    /* ── NAV ─────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 56px; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 48px;
+      background: transparent; border-bottom: none;
+    }
+    .nav-group { display: flex; gap: 36px; list-style: none; align-items: center; }
+    .nav-group a {
+      font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+      font-weight: 400; color: oklch(88% 0.008 82); text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-group a:hover { color: var(--fg); }
+    .brand {
+      font-family: var(--serif); font-size: 20px; font-weight: 400;
+      letter-spacing: .1em; color: var(--fg); text-decoration: none;
+      position: absolute; left: 50%; transform: translateX(-50%);
+    }
+
+    /* ── HERO ────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      position: relative; isolation: isolate;
+      overflow: hidden;
+    }
+    .hero-img-wrap {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+    }
+    @keyframes imgReveal {
+      from { opacity: 0; transform: scale(1.06); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .hero-img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      filter: brightness(0.65);
+      animation: imgReveal 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(
+        to bottom,
+        oklch(19% 0.010 80 / 0.10) 0%,
+        oklch(19% 0.010 80 / 0.20) 45%,
+        oklch(19% 0.010 80 / 0.82) 85%,
+        oklch(19% 0.010 80 / 0.96) 100%
+      );
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      text-align: center;
+      min-height: 100vh;
+      padding: 56px 48px 88px;
+      gap: 20px;
+    }
+    .hero-label {
+      font-size: 10px; letter-spacing: .24em; text-transform: uppercase;
+      color: oklch(72% 0.008 82);
+    }
+    .hero-rule {
+      width: 1px; height: 56px; background: oklch(62% 0.008 80 / 0.4);
+    }
+    .hero-sub {
+      font-size: 14px; font-weight: 300; line-height: 1.8;
+      color: var(--fg-mid); max-width: 340px;
+    }
+    .hero-cta {
+      font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--fg-light); text-decoration: none; transition: color .2s;
+      margin-top: 8px;
+    }
+    .hero-cta:hover { color: var(--fg); }
+
+    /* ── BELOW FOLD REVEAL ──────────────────────── */
+    .below-fold {
+      transform: translateY(52px);
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .below-fold.revealed {
+      transform: none;
+    }
+
+    /* ── BELOW FOLD (light) ──────────────────────── */
+    .below-fold {
+      background:
+        radial-gradient(ellipse at 50% 40%,
+          oklch(98.5% 0.003 240) 0%,
+          oklch(96.5% 0.008 84) 55%,
+          oklch(94.5% 0.010 84) 100%);
+      color: oklch(13% 0.018 70);
+      --fg:       oklch(13% 0.018 70);
+      --fg-mid:   oklch(45% 0.016 72);
+      --fg-light: oklch(60% 0.014 74);
+      --line:     oklch(87% 0.012 84);
+      --accent:   oklch(40% 0.075 132);
+      position: relative;
+    }
+    .below-fold nav { background: transparent; }
+    /* grain over below-fold */
+    .below-fold::after {
+      content: ''; position: absolute; inset: 0;
+      pointer-events: none; z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      opacity: 0.10;
+      mix-blend-mode: multiply;
+    }
+
+    /* ── COLLECTION ──────────────────────────────── */
+    .collection { border-top: 1px solid var(--line); }
+    .col-header {
+      padding: 72px 48px 56px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-label {
+      font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--fg-light); margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(32px, 3.5vw, 50px);
+      font-weight: 300; line-height: 1.1;
+    }
+    .section-title em { font-style: italic; }
+
+    /* ── SHOWCASE ──────────────────────────────── */
+    .showcase {
+      position: relative;
+      min-height: 90vh;
+      display: grid;
+      grid-template-columns: 56px 1fr 42% 1fr 56px;
+      align-items: center;
+      overflow: hidden;
+    }
+    .sc-arrow {
+      display: flex; align-items: center; justify-content: center;
+      height: 100%; cursor: pointer; background: none; border: none;
+      color: var(--fg-light); transition: color .2s;
+      font-size: 0; /* hide text, show SVG */
+      padding: 0;
+    }
+    .sc-arrow:hover { color: var(--fg); }
+    .sc-arrow svg { width: 40px; height: 12px; }
+    .sc-left-info {
+      padding: 0 20px 0 52px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .sc-num {
+      font-size: 9px; letter-spacing: .24em; text-transform: uppercase;
+      color: var(--fg-light); margin-bottom: 14px;
+    }
+    .sc-name {
+      font-family: var(--serif); font-size: clamp(22px, 2.4vw, 34px);
+      font-weight: 400; line-height: 1.15;
+    }
+    .sc-img-wrap {
+      position: relative; overflow: hidden;
+      aspect-ratio: 1122/1402;
+    }
+    .sc-img-wrap img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; transition: opacity 2s ease;
+    }
+    .sc-img-wrap img.active { opacity: 1; }
+    .sc-right-info {
+      padding: 0 52px 0 20px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .sc-desc {
+      font-size: 13px; font-weight: 300; line-height: 1.85;
+      color: var(--fg-mid); margin-bottom: 24px; max-width: 320px;
+    }
+    .sc-note {
+      font-family: var(--serif); font-style: italic; font-size: 13px;
+      color: var(--fg-light); padding-top: 18px;
+      border-top: 1px solid var(--line); max-width: 320px;
+    }
+    .sc-dots {
+      position: absolute; bottom: 32px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 8px;
+    }
+    .sc-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--line); transition: background .3s;
+      cursor: pointer; border: none; padding: 0;
+    }
+    .sc-dot.active { background: var(--fg-mid); }
+
+    /* ── STATEMENT ───────────────────────────────── */
+    .statement {
+      padding: 140px 48px; text-align: center;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .statement-quote {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(28px, 3.8vw, 52px);
+      font-weight: 300; line-height: 1.3;
+      color: var(--fg); max-width: 700px; margin: 0 auto 28px;
+    }
+    .statement-attr {
+      font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--fg-light);
+    }
+
+    /* ── DETAILS ─────────────────────────────────── */
+    .details { padding: 100px 48px; }
+    .details-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-left: 1px solid var(--line);
+      margin-top: 48px;
+    }
+    .detail {
+      padding: 28px 32px; border-right: 1px solid var(--line);
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .detail-label {
+      font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--fg-light); margin-bottom: 10px;
+    }
+    .detail-value {
+      font-family: var(--serif); font-size: 19px; font-weight: 400; line-height: 1.35;
+    }
+
+    /* ── FOOTER ──────────────────────────────────── */
+    footer {
+      padding: 14px 48px 16px;
+      border-top: 1px solid oklch(87% 0.010 84);
+    }
+    .footer-links {
+      list-style: none;
+      display: flex; flex-direction: row; flex-wrap: wrap; gap: 24px;
+      margin-bottom: 8px;
+    }
+    .footer-links a {
+      font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+      font-weight: 400; color: var(--fg-mid); text-decoration: none;
+      transition: color .2s; width: fit-content;
+    }
+    .footer-links a:hover { color: var(--fg); }
+    .footer-copy { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-light); }
+
+    /* ── POPUP ────────────────────────────────────── */
+    .popup-backdrop {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(10, 9, 8, 0.72);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s ease;
+      backdrop-filter: blur(6px);
+    }
+    .popup-backdrop.open { opacity: 1; pointer-events: all; }
+    .popup {
+      background: var(--bg-alt);
+      border: 1px solid var(--line);
+      width: min(480px, 90vw);
+      transform: translateY(20px);
+      transition: transform .35s ease;
+    }
+    .popup-backdrop.open .popup { transform: translateY(0); }
+    .popup-header {
+      padding: 36px 36px 28px;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: flex-start; justify-content: space-between;
+    }
+    .popup-scent-num {
+      font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--fg-light); margin-bottom: 6px;
+    }
+    .popup-scent-name {
+      font-family: var(--serif); font-size: 28px; font-weight: 400;
+    }
+    .popup-close {
+      background: none; border: none; cursor: pointer;
+      color: var(--fg-light); font-size: 18px; line-height: 1;
+      transition: color .2s; padding: 4px;
+    }
+    .popup-close:hover { color: var(--fg); }
+    /* tabs */
+    .popup-tabs {
+      display: flex; border-bottom: 1px solid var(--line);
+    }
+    .popup-tab {
+      flex: 1; padding: 14px 0;
+      font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+      font-family: var(--sans); font-weight: 400;
+      background: none; border: none; cursor: pointer;
+      color: var(--fg-light); transition: color .2s;
+      border-bottom: 1px solid transparent; margin-bottom: -1px;
+    }
+    .popup-tab:hover { color: var(--fg); }
+    .popup-tab.active { color: var(--fg); border-bottom-color: var(--fg); }
+    .popup-panel { display: none; }
+    .popup-panel.active { display: block; }
+
+    .popup-body { padding: 32px 36px; }
+    .popup-label {
+      font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--fg-light); margin-bottom: 24px;
+    }
+
+    /* how to apply */
+    .ritual-steps { display: flex; flex-direction: column; gap: 0; }
+    .ritual-step {
+      display: flex; gap: 20px; align-items: flex-start;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .ritual-step:last-child { border-bottom: none; }
+    .ritual-step-num {
+      font-size: 9px; letter-spacing: .18em; color: var(--fg-light);
+      padding-top: 3px; flex-shrink: 0; width: 24px;
+    }
+    .ritual-step-body {}
+    .ritual-step-title {
+      font-family: var(--serif); font-size: 16px; font-weight: 400;
+      margin-bottom: 5px; line-height: 1.2;
+    }
+    .ritual-step-desc {
+      font-size: 12px; font-weight: 300; line-height: 1.75;
+      color: var(--fg-mid);
+    }
+    .ritual-note {
+      margin-top: 20px;
+      font-family: var(--serif); font-style: italic;
+      font-size: 12px; color: var(--fg-light); line-height: 1.7;
+    }
+    .shop-options { display: flex; flex-direction: column; gap: 2px; }
+    .shop-option {
+      display: flex; align-items: center; gap: 18px;
+      padding: 18px 20px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      transition: background .2s, border-color .2s;
+      cursor: pointer;
+    }
+    .shop-option:hover { background: var(--bg-alt); border-color: var(--fg-light); }
+    .shop-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .shop-icon svg { width: 22px; height: 22px; }
+    .icon-shopee    { background: oklch(65% 0.14 40); }
+    .icon-tokopedia { background: oklch(60% 0.14 155); }
+    .icon-whatsapp  { background: oklch(58% 0.16 148); }
+    .shop-name { font-size: 13px; font-weight: 400; color: var(--fg); }
+    .shop-desc { font-size: 11px; font-weight: 300; color: var(--fg-light); margin-top: 2px; }
+    .shop-arrow { margin-left: auto; color: var(--fg-light); font-size: 14px; }
+    .popup-foot {
+      padding: 20px 36px 28px;
+      border-top: 1px solid var(--line);
+    }
+    .popup-note {
+      font-family: var(--serif); font-style: italic; font-size: 12.5px;
+      color: var(--fg-light);
+    }
+
+    /* image clickable cue */
+    .sc-img-wrap {
+      cursor: pointer;
+    }
+    .sc-img-wrap::after {
+      content: 'Shop →';
+      position: absolute; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      font-size: 9px; letter-spacing: .22em; text-transform: uppercase;
+      color: oklch(90% 0.007 85);
+      background: rgba(10,9,8,0.55);
+      padding: 8px 20px;
+      opacity: 0;
+      transition: opacity .3s ease, transform .3s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .sc-img-wrap:hover::after {
+      opacity: 1; transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── FADE IN ─────────────────────────────────── */
+    .fi { opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s ease; }
+    .fi.vis { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 860px) {
+      nav {
+        padding: 0 20px;
+        justify-content: center;
+      }
+      .nav-group:first-child { display: none; }
+      .nav-group:last-child { display: none; }
+      .brand {
+        position: static;
+        transform: none;
+        font-size: 18px;
+      }
+
+      .hero-content { padding: 56px 28px 72px; gap: 16px; }
+
+      .col-header { padding: 48px 24px 36px; }
+
+      /* Showcase → vertical stack on mobile */
+      .showcase {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        min-height: unset;
+        height: auto !important;
+        padding: 40px 0 56px;
+        gap: 0;
+      }
+      .sc-arrow { display: none; }
+      .sc-left-info {
+        padding: 0 28px 24px;
+        text-align: center;
+        align-items: center;
+        order: 1;
+      }
+      .sc-img-wrap {
+        order: 2;
+        width: 72vw;
+        margin: 0 auto;
+        aspect-ratio: 1122/1402;
+      }
+      .sc-right-info {
+        order: 3;
+        padding: 28px 28px 0;
+        align-items: center;
+        text-align: center;
+      }
+      .sc-desc { max-width: 100%; }
+      .sc-note { max-width: 100%; }
+      .sc-dots { bottom: 16px; }
+
+      /* Mobile swipe arrows — show as dot row only */
+      .sc-mobile-nav {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        padding: 28px 0 0;
+        order: 4;
+      }
+      .sc-mobile-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--fg-light); padding: 8px;
+        transition: color .2s;
+      }
+      .sc-mobile-btn svg { width: 32px; height: 10px; }
+      .sc-mobile-btn:active { color: var(--fg); }
+
+      .scent-grid { grid-template-columns: 1fr; }
+      .swatch { aspect-ratio: 4/3; }
+      .details { padding: 56px 24px; }
+      .details-grid { grid-template-columns: 1fr 1fr; }
+      .statement { padding: 80px 24px; }
+      footer { padding: 14px 20px 16px; }
+      .footer-row { flex-direction: column; gap: 20px; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body style="background-color: rgba(37, 36, 36, 0.894)">
+
+<!-- NAV -->
+<nav style="color: rgba(37, 36, 36, 0.894)">
+  <ul class="nav-group">
+    <li><a href="#collection" style="color: rgb(168, 168, 168); font-size: 11px">Collection</a></li>
+    <li><a href="shop.html" style="color: rgb(168, 168, 168); font-size: 11px">Shop</a></li>
+  </ul>
+  <a class="brand" href="#top">a.erde</a>
+  <ul class="nav-group">
+    <li><a href="about.html" style="color: rgb(168, 168, 168); font-size: 11px">About</a></li>
+    <li><a href="contact.html" style="color: rgb(168, 168, 168); font-size: 11px">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-img-wrap">
+    <img src="uploads/pasted-1781021597746-0.png" class="hero-img" alt="">
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-label fi">Rituality · 2026</p>
+    <div class="hero-rule fi" style="transition-delay: .15s"></div>
+    <p class="hero-sub fi" style="transition-delay: .28s; opacity: 0.75">
+      Three fragrances. One intention.<br>A quiet ritual for every morning.
+    </p>
+    <a href="#showcase" class="hero-cta fi" id="discover-cta" style="transition-delay: .42s; color: rgb(148, 146, 146); font-weight: 700">Discover the collection ↓</a>
+  </div>
+</section>
+
+<div class="below-fold">
+<!-- COLLECTION -->
+<section class="collection" id="collection">
+  <div class="col-header">
+    <p class="section-label fi">The Collection</p>
+    <h2 class="section-title fi" style="transition-delay: .1s; color: rgb(158, 150, 150)">Three scents.<br><em style="color: rgb(158, 150, 150)">One intention.</em></h2>
+  </div>
+
+  <!-- showcase carousel -->
+  <div class="showcase" id="showcase" style="height: 700px">
+    <!-- left arrow -->
+    <button class="sc-arrow" id="sc-prev" aria-label="Previous">
+      <svg viewBox="0 0 40 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="40" y1="6" x2="1" y2="6" stroke="currentColor" stroke-width="1"/>
+        <polyline points="7,1 1,6 7,11" fill="none" stroke="currentColor" stroke-width="1"/>
+      </svg>
+    </button>
+
+    <!-- left info -->
+    <div class="sc-left-info">
+      <p class="sc-num" id="sc-num">No.01</p>
+      <h3 class="sc-name" id="sc-name" style="opacity: 0.7">Sandal Moss</h3>
+    </div>
+
+    <!-- center image -->
+    <div class="sc-img-wrap">
+      <img src="uploads/sandal-moss.png" alt="Sandal Moss" class="active" data-index="0">
+      <img src="uploads/citrus-tea-rouge.png" alt="Citrus Tea Rouge" data-index="1">
+      <img src="uploads/pandan-oat.png" alt="Pandan Oat" data-index="2">
+    </div>
+
+    <!-- right info -->
+    <div class="sc-right-info">
+      <p class="sc-desc" id="sc-desc">A soft olive-brown tone drawn from warm sandalwood, calm greenery, and a subtle earthy trail.</p>
+      <p class="sc-note" id="sc-note">Sandalwood · Green Moss · Earth</p>
+    </div>
+
+    <!-- right arrow -->
+    <button class="sc-arrow" id="sc-next" aria-label="Next">
+      <svg viewBox="0 0 40 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="6" x2="39" y2="6" stroke="currentColor" stroke-width="1"/>
+        <polyline points="33,1 39,6 33,11" fill="none" stroke="currentColor" stroke-width="1"/>
+      </svg>
+    </button>
+
+    <!-- dots -->
+    <div class="sc-dots">
+      <button class="sc-dot active" data-i="0"></button>
+      <button class="sc-dot" data-i="1"></button>
+      <button class="sc-dot" data-i="2"></button>
+    </div>
+
+    <!-- mobile prev/next -->
+    <div class="sc-mobile-nav">
+      <button class="sc-mobile-btn" id="sc-mob-prev" aria-label="Previous">
+        <svg viewBox="0 0 32 10" fill="none"><line x1="32" y1="5" x2="1" y2="5" stroke="currentColor" stroke-width="1"/><polyline points="6,1 1,5 6,9" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+      </button>
+      <button class="sc-mobile-btn" id="sc-mob-next" aria-label="Next">
+        <svg viewBox="0 0 32 10" fill="none"><line x1="0" y1="5" x2="31" y2="5" stroke="currentColor" stroke-width="1"/><polyline points="26,1 31,5 26,9" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- FOOTER -->
+<footer id="contact" style="line-height: 1">
+  <ul class="footer-links">
+    <li><a href="shop.html">Shop</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="https://www.instagram.com/aerde.blends/" target="_blank">Instagram</a></li>
+  </ul>
+  <span class="footer-copy">© 2026 a.erde</span>
+</footer>
+
+</div><!-- /below-fold -->
+
+<!-- SHOP POPUP -->
+<div class="popup-backdrop" id="coll-popup" style="--fg:oklch(94% 0.007 85);--fg-mid:oklch(62% 0.008 80);--fg-light:oklch(42% 0.009 80);--bg:oklch(19% 0.010 80);--bg-alt:oklch(24% 0.011 78);--line:oklch(23% 0.008 80)">
+  <div class="popup">
+    <div class="popup-header">
+      <div>
+        <p class="popup-scent-num" id="coll-popup-num">No.01</p>
+        <p class="popup-scent-name" id="coll-popup-name">Sandal Moss</p>
+      </div>
+      <button class="popup-close" id="coll-popup-close">✕</button>
+    </div>
+    <div class="popup-tabs">
+      <button class="popup-tab active" data-tab="ritual">How to apply</button>
+      <button class="popup-tab" data-tab="shop">Shop</button>
+    </div>
+
+    <!-- Shop panel -->
+    <div class="popup-panel" id="panel-shop">
+      <div class="popup-body">
+        <p class="popup-label">Available on</p>
+        <div class="shop-options">
+          <a href="https://shopee.com" target="_blank" class="shop-option">
+            <div class="shop-icon icon-shopee">
+              <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C9.8 2 8 3.8 8 6H6.5C5.1 6 4 7.1 4 8.5L3 19.5C3 20.9 4.1 22 5.5 22H18.5C19.9 22 21 20.9 20.9 19.5L20 8.5C20 7.1 18.9 6 17.5 6H16C16 3.8 14.2 2 12 2ZM12 3.5C13.4 3.5 14.5 4.6 14.5 6H9.5C9.5 4.6 10.6 3.5 12 3.5ZM12 11C10.6 11 9.5 12.1 9.5 13.5C9.5 14.9 10.6 16 12 16C13.4 16 14.5 14.9 14.5 13.5C14.5 12.1 13.4 11 12 11Z"/></svg>
+            </div>
+            <div><p class="shop-name">Shopee</p><p class="shop-desc">Shop via Shopee</p></div>
+            <span class="shop-arrow">→</span>
+          </a>
+          <a href="https://tokopedia.com" target="_blank" class="shop-option">
+            <div class="shop-icon icon-tokopedia">
+              <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L3 7V17L12 22L21 17V7L12 2ZM12 4.2L19 8.1V15.9L12 19.8L5 15.9V8.1L12 4.2ZM12 7C9.2 7 7 9.2 7 12C7 14.8 9.2 17 12 17C14.8 17 17 14.8 17 12C17 9.2 14.8 7 12 7ZM12 9C13.7 9 15 10.3 15 12C15 13.7 13.7 15 12 15C10.3 15 9 13.7 9 12C9 10.3 10.3 9 12 9Z"/></svg>
+            </div>
+            <div><p class="shop-name">Tokopedia</p><p class="shop-desc">Shop via Tokopedia</p></div>
+            <span class="shop-arrow">→</span>
+          </a>
+          <a href="https://wa.me/628123456789" target="_blank" class="shop-option">
+            <div class="shop-icon icon-whatsapp">
+              <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M17.5 14.4L15.5 13.9C15.2 13.8 14.9 13.9 14.7 14.1L14 14.9C12.6 14.2 11.4 13 10.8 11.7L11.6 11C11.8 10.8 11.9 10.5 11.8 10.2L11.3 8.2C11.2 7.8 10.9 7.5 10.5 7.5H8.5C8.1 7.5 7.7 7.9 7.7 8.3C7.9 13.4 12 17.5 17.1 17.7C17.6 17.7 18 17.3 18 16.8V15C18 14.6 17.8 14.5 17.5 14.4ZM19 12C19 8.1 15.9 5 12 5C8.1 5 5 8.1 5 12C5 13.4 5.4 14.7 6.1 15.8L5 19L8.3 17.9C9.4 18.6 10.7 19 12 19C15.9 19 19 15.9 19 12ZM12 3C17 3 21 7 21 12C21 17 17 21 12 21C10.5 21 9 20.6 7.7 19.9L3 21.5L4.7 16.9C3.9 15.5 3.4 13.8 3.4 12C3.4 7 7.4 3 12 3Z"/></svg>
+            </div>
+            <div><p class="shop-name">WhatsApp</p><p class="shop-desc">Order via WhatsApp</p></div>
+            <span class="shop-arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to apply panel -->
+    <div class="popup-panel active" id="panel-ritual">
+      <div class="popup-body">
+        <div class="ritual-steps">
+          <div class="ritual-step">
+            <span class="ritual-step-num">01</span>
+            <div class="ritual-step-body">
+              <p class="ritual-step-title">Warm the skin</p>
+              <p class="ritual-step-desc">Apply to pulse points — wrists, neck, behind the ears. Two presses is enough. The warmth of your skin activates the scent.</p>
+            </div>
+          </div>
+          <div class="ritual-step">
+            <span class="ritual-step-num">02</span>
+            <div class="ritual-step-body">
+              <p class="ritual-step-title">Let it settle</p>
+              <p class="ritual-step-desc">Do not rub. Let the scent dry naturally and bloom on its own. It changes as the day does.</p>
+            </div>
+          </div>
+          <div class="ritual-step">
+            <span class="ritual-step-num">03</span>
+            <div class="ritual-step-body">
+              <p class="ritual-step-title">Return to it</p>
+              <p class="ritual-step-desc">Each morning. Same scent or different — what matters is the pause.</p>
+            </div>
+          </div>
+        </div>
+        <p class="ritual-note">Best applied after cleansing, before dressing. Store away from direct light.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const PALETTE = {
+    "--bg": "oklch(19% 0.010 80)", "--bg-alt": "oklch(24% 0.011 78)",
+    "--fg": "oklch(94% 0.007 85)", "--fg-mid": "oklch(62% 0.008 80)",
+    "--fg-light": "oklch(42% 0.009 80)", "--accent": "oklch(76% 0.058 90)",
+    "--line": "oklch(23% 0.008 80)"
+  };
+  const r = document.documentElement;
+  Object.entries(PALETTE).forEach(([k, v]) => r.style.setProperty(k, v));
+  r.style.setProperty('--serif', "'Cormorant Garamond', Georgia, serif");
+})();
+</script>
+
+<script>
+(function () {
+  // fade-in elements
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fi').forEach(el => io.observe(el));
+
+  // below-fold reveal — triggers when hero bottom edge reaches mid-screen
+  const bf = document.querySelector('.below-fold');
+  const bfObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        setTimeout(() => bf.classList.add('revealed'), 180);
+        bfObs.unobserve(bf);
+      }
+    });
+  }, { threshold: 0.04 });
+  bfObs.observe(bf);
+})();
+</script>
+
+<script>
+(function () {
+  const scents = [
+    { num: 'No.01', name: 'Sandal Moss',      desc: 'A soft olive-brown tone drawn from warm sandalwood, calm greenery, and a subtle earthy trail.', note: 'Sandalwood · Green Moss · Earth' },
+    { num: 'No.02', name: 'Citrus Tea Rouge', desc: 'A deep tea-red shade drawn from elegant black tea, dried citrus peel, and a refined warm finish.', note: 'Black Tea · Citrus Peel · Warmth' },
+    { num: 'No.03', name: 'Pandan Oat',       desc: 'A warm oat-beige colour drawn from pandan leaves, soft florals, and the delicacy of Asian botanicals.', note: 'Pandan · Soft Florals · Rice' }
+  ];
+
+  let cur = 0;
+  const imgs  = document.querySelectorAll('.sc-img-wrap img');
+  const dots  = document.querySelectorAll('.sc-dot');
+  const elNum  = document.getElementById('sc-num');
+  const elName = document.getElementById('sc-name');
+  const elDesc = document.getElementById('sc-desc');
+  const elNote = document.getElementById('sc-note');
+
+  function goTo(n) {
+    imgs[cur].classList.remove('active');
+    dots[cur].classList.remove('active');
+    cur = (n + scents.length) % scents.length;
+    imgs[cur].classList.add('active');
+    dots[cur].classList.add('active');
+    const s = scents[cur];
+    elNum.textContent  = s.num;
+    elName.textContent = s.name;
+    elDesc.textContent = s.desc;
+    elNote.textContent = s.note;
+  }
+
+  document.getElementById('sc-prev').addEventListener('click', () => { resetTimer(); goTo(cur - 1); });
+  document.getElementById('sc-next').addEventListener('click', () => { resetTimer(); goTo(cur + 1); });
+  dots.forEach(d => d.addEventListener('click', () => { resetTimer(); goTo(+d.dataset.i); }));
+
+  // mobile buttons
+  document.getElementById('sc-mob-prev').addEventListener('click', () => { resetTimer(); goTo(cur - 1); });
+  document.getElementById('sc-mob-next').addEventListener('click', () => { resetTimer(); goTo(cur + 1); });
+
+  // touch swipe
+  let touchStartX = 0;
+  const showcase = document.getElementById('showcase');
+  showcase.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  showcase.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) { resetTimer(); goTo(dx < 0 ? cur + 1 : cur - 1); }
+  }, { passive: true });
+
+  // keyboard nav
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft')  { resetTimer(); goTo(cur - 1); }
+    if (e.key === 'ArrowRight') { resetTimer(); goTo(cur + 1); }
+  });
+
+  // autoplay every 5s
+  let timer = setInterval(() => goTo(cur + 1), 8000);
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => goTo(cur + 1), 8000);
+  }
+
+  // "Discover" CTA → center showcase in viewport
+  document.getElementById('discover-cta').addEventListener('click', function(e) {
+    e.preventDefault();
+    const sc = document.getElementById('showcase');
+    const scTop = sc.getBoundingClientRect().top + window.scrollY;
+    const scHeight = sc.offsetHeight;
+    const target = scTop + scHeight / 2 - window.innerHeight / 2;
+    window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  });
+
+
+  const collPopup   = document.getElementById('coll-popup');
+  const collPopNum  = document.getElementById('coll-popup-num');
+  const collPopName = document.getElementById('coll-popup-name');
+  const collClose   = document.getElementById('coll-popup-close');
+
+  document.querySelector('.sc-img-wrap').addEventListener('click', () => {
+    collPopNum.textContent  = scents[cur].num;
+    collPopName.textContent = scents[cur].name;
+    collPopup.classList.add('open');
+  });
+
+  collClose.addEventListener('click', () => collPopup.classList.remove('open'));
+  collPopup.addEventListener('click', e => { if (e.target === collPopup) collPopup.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') collPopup.classList.remove('open'); });
+
+  // tab switching
+  document.querySelectorAll('.popup-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.popup-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.popup-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // reset to shop tab when reopening
+  document.querySelector('.sc-img-wrap').addEventListener('click', () => {
+    document.querySelectorAll('.popup-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'ritual'));
+    document.querySelectorAll('.popup-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-ritual'));
+  });
+})();
+</script>
+
+</body>
+</html>
